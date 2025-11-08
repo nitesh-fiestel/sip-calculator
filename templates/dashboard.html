@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SIP & SWP Calculator{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Welcome back, {{ current_user.username }}!</h2>
+        <p class="lead">Manage your investment plans and track your financial goals.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('sip_calculator') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-graph-up"></i> New SIP Plan
+                    </a>
+                    <a href="{{ url_for('swp_calculator') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-cash-stack"></i> New SWP Plan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent SIP Plans -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent SIP Plans</h5>
+                <a href="{{ url_for('sip_calculator') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if latest_sip %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Latest SIP Plan</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Monthly Investment:</strong> ₹{{ "%0.2f"|format(latest_sip.monthly_investment) }}</p>
+                                    <p class="mb-1"><strong>Step-up Rate:</strong> {{ "%0.2f"|format(latest_sip.step_up_rate * 100) }}%</p>
+                                    <p class="mb-1"><strong>Investment Period:</strong> {{ latest_sip.investment_years }} years</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Expected Return:</strong> {{ "%0.2f"|format(latest_sip.rate_of_return * 100) }}%</p>
+                                    <p class="mb-1"><strong>Total Invested:</strong> ₹{{ "%0.2f"|format(latest_sip.total_invested) if latest_sip.total_invested else 'Calculating...' }}</p>
+                                    <p class="mb-1"><strong>Projected Corpus:</strong> ₹{{ "%0.2f"|format(latest_sip.total_corpus) if latest_sip.total_corpus else 'Calculating...' }}</p>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('sip_calculator') }}" class="btn btn-primary btn-sm mt-2">View/Edit</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">You haven't created any SIP plans yet. <a href="{{ url_for('sip_calculator') }}">Create your first SIP plan</a> to get started.</p>
+                    </div>
+                {% endif %}
+                
+                <div class="text-end">
+                    <a href="{{ url_for('sip_calculator') }}" class="btn btn-outline-primary btn-sm">View All SIP Plans</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- SWP Plan -->
+    <div class="col-12 mt-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Systematic Withdrawal Plan (SWP)</h5>
+                <a href="{{ url_for('swp_calculator') }}" class="btn btn-sm btn-outline-primary">New SWP</a>
+            </div>
+            <div class="card-body">
+                {% if latest_swp %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Corpus Amount:</strong> ₹{{ "%0.2f"|format(latest_swp.corpus_amount) }}</p>
+                            <p class="mb-1"><strong>Monthly Withdrawal:</strong> ₹{{ "%0.2f"|format(latest_swp.monthly_withdrawal) }}</p>
+                            <p class="mb-1"><strong>Inflation Rate:</strong> {{ "%0.2f"|format(latest_swp.annual_inflation_rate) }}%</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Expected Return:</strong> {{ "%0.2f"|format(latest_swp.annual_return_rate) }}%</p>
+                            <p class="mb-1"><strong>Last Updated:</strong> {{ latest_swp.created_at.strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('swp_calculator') }}" class="btn btn-primary btn-sm mt-2">View/Edit</a>
+                {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">You haven't created any SWP plans yet. <a href="{{ url_for('swp_calculator') }}">Create your first SWP plan</a> to start withdrawing from your corpus.</p>
+                    </div>
+                {% endif %}
+                <div class="text-end mt-3">
+                    <a href="{{ url_for('swp_calculator') }}" class="btn btn-outline-primary btn-sm">View All SWP Plans</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // You can add any dashboard-specific JavaScript here
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Dashboard loaded');
+    });
+</script>
+{% endblock %}

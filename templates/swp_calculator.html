@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}SWP Calculator - SIP & SWP Calculator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card calculator-card">
+            <div class="card-header">
+                <h3 class="mb-0">SWP Calculator</h3>
+                <p class="mb-0 small">Calculate how long your corpus will last with Systematic Withdrawal Plan</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('swp_calculator') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.corpus_amount.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.corpus_amount(class="form-control" + (" is-invalid" if form.corpus_amount.errors else ""), 
+                                        placeholder="e.g., 5000000") }}
+                                </div>
+                                {% for error in form.corpus_amount.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Total corpus amount available for withdrawal</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.monthly_withdrawal.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.monthly_withdrawal(class="form-control" + (" is-invalid" if form.monthly_withdrawal.errors else ""), 
+                                        placeholder="e.g., 50000") }}
+                                </div>
+                                {% for error in form.monthly_withdrawal.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Amount you need every month</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.annual_return_rate.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.annual_return_rate(class="form-control" + (" is-invalid" if form.annual_return_rate.errors else ""), 
+                                        placeholder="e.g., 8") }}
+                                    <span class="input-group-text">% per year</span>
+                                </div>
+                                {% for error in form.annual_return_rate.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Expected annual return on remaining corpus</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.annual_inflation_rate.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.annual_inflation_rate(class="form-control" + (" is-invalid" if form.annual_inflation_rate.errors else ""), 
+                                        placeholder="e.g., 6") }}
+                                    <span class="input-group-text">% per year</span>
+                                </div>
+                                {% for error in form.annual_inflation_rate.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Expected annual inflation rate</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-calculator"></i> Calculate
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                {% if result %}
+                <div class="mt-5">
+                    <h4 class="mb-4">SWP Projection</h4>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Corpus Will Last</h6>
+                                    <h4 class="text-primary">
+                                        {{ result.years }} years{% if result.months > 0 %} {{ result.months }} months{% endif %}
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Total Withdrawn</h6>
+                                    <h4 class="text-success">₹{{ "%0.2f"|format(result.total_withdrawn) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Final Corpus</h6>
+                                    <h4 class="text-primary">₹{{ "%0.2f"|format(result.final_corpus) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if chart_data %}
+                    <div class="chart-container mt-5">
+                        <canvas id="swpChart"></canvas>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if swp_history %}
+                <div class="mt-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>Your SWP History</h4>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Corpus</th>
+                                    <th>Monthly Withdrawal</th>
+                                    <th>Inflation</th>
+                                    <th>ROI</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for plan in swp_history %}
+                                <tr>
+                                    <td>{{ plan.created_at.strftime('%d %b %Y') }}</td>
+                                    <td>₹{{ "%0.2f"|format(plan.corpus_amount) }}</td>
+                                    <td>₹{{ "%0.2f"|format(plan.monthly_withdrawal) }}</td>
+                                    <td>{{ "%0.1f"|format(plan.annual_inflation_rate) }}%</td>
+                                    <td>{{ "%0.1f"|format(plan.annual_return_rate) }}%</td>
+                                    <td>
+                                        {% set years = (plan.corpus_amount / (plan.monthly_withdrawal * 12)) | int %}
+                                        {{ years }} years
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if result and chart_data %}
+    const ctx = document.getElementById('swpChart').getContext('2d');
+    const chartData = JSON.parse('{{ chart_data | safe }}');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                {
+                    label: 'Corpus Value',
+                    data: chartData.corpus,
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                    fill: true,
+                    tension: 0.3,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Annual Withdrawal',
+                    data: chartData.withdrawal,
+                    borderColor: '#e74a3b',
+                    backgroundColor: 'rgba(231, 74, 59, 0.05)',
+                    fill: false,
+                    tension: 0.3,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'SWP Projection Over Time'
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += new Intl.NumberFormat('en-IN', {
+                                    style: 'currency',
+                                    currency: 'INR',
+                                    maximumFractionDigits: 0
+                                }).format(context.parsed.y);
+                            }
+                            return label;
+                        }
+                    }
+                },
+                legend: {
+                    position: 'bottom',
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Year'
+                    }
+                },
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Corpus Value (₹)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                        }
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                    title: {
+                        display: true,
+                        text: 'Annual Withdrawal (₹)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                        }
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'nearest',
+                axis: 'x'
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

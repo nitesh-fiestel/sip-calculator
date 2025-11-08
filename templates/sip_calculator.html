@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}SIP Calculator - SIP & SWP Calculator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card calculator-card">
+            <div class="card-header">
+                <h3 class="mb-0">SIP Calculator</h3>
+                <p class="mb-0 small">Calculate the future value of your Systematic Investment Plan</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('sip_calculator') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.monthly_investment.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.monthly_investment(class="form-control" + (" is-invalid" if form.monthly_investment.errors else ""), 
+                                        placeholder="e.g., 5000") }}
+                                </div>
+                                {% for error in form.monthly_investment.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Amount you can invest every month</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.step_up_rate.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.step_up_rate(class="form-control" + (" is-invalid" if form.step_up_rate.errors else ""), 
+                                        placeholder="e.g., 10") }}
+                                    <span class="input-group-text">% per year</span>
+                                </div>
+                                {% for error in form.step_up_rate.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Yearly increase in your SIP amount</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.investment_years.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.investment_years(class="form-control" + (" is-invalid" if form.investment_years.errors else ""), 
+                                        placeholder="e.g., 10") }}
+                                    <span class="input-group-text">years</span>
+                                </div>
+                                {% for error in form.investment_years.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.rate_of_return.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.rate_of_return(class="form-control" + (" is-invalid" if form.rate_of_return.errors else ""), 
+                                        placeholder="e.g., 12") }}
+                                    <span class="input-group-text">% per year</span>
+                                </div>
+                                {% for error in form.rate_of_return.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Expected annual return on investment</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.inflation_rate.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.inflation_rate(class="form-control" + (" is-invalid" if form.inflation_rate.errors else ""), 
+                                        placeholder="e.g., 6") }}
+                                    <span class="input-group-text">% per year</span>
+                                </div>
+                                {% for error in form.inflation_rate.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Expected annual inflation</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="form-group">
+                                {{ form.current_investment.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.current_investment(class="form-control" + (" is-invalid" if form.current_investment.errors else ""), 
+                                        placeholder="e.g., 50000") }}
+                                </div>
+                                {% for error in form.current_investment.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <small class="text-muted">Amount already invested (if any)</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-calculator"></i> Calculate
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                {% if result %}
+                <div class="mt-5">
+                    <h4 class="mb-4">SIP Projection</h4>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Total Invested</h6>
+                                    <h4 class="text-primary">₹{{ "%0.2f"|format(result.total_invested) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Estimated Returns</h6>
+                                    <h4 class="text-success">₹{{ "%0.2f"|format(result.total_returns) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Total Value</h6>
+                                    <h4 class="text-primary">₹{{ "%0.2f"|format(result.final_corpus) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Inflation-adjusted (Real)</h6>
+                                    <h4 class="text-primary">₹{{ "%0.2f"|format(result.final_corpus_real) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if chart_data %}
+                    <div class="chart-container mt-5">
+                        <canvas id="sipChart"></canvas>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if sip_history %}
+                <div class="mt-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>Your SIP History</h4>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Monthly Investment</th>
+                                    <th>Step-up</th>
+                                    <th>Years</th>
+                                    <th>ROI</th>
+                                    <th>Corpus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for plan in sip_history %}
+                                <tr>
+                                    <td>{{ plan.created_at.strftime('%d %b %Y') }}</td>
+                                    <td>₹{{ "%0.2f"|format(plan.monthly_investment) }}</td>
+                                    <td>{{ "%0.1f"|format(plan.step_up_rate * 100) }}%</td>
+                                    <td>{{ plan.investment_years }}</td>
+                                    <td>{{ "%0.1f"|format(plan.rate_of_return * 100) }}%</td>
+                                    <td>₹{{ "%0.2f"|format(plan.total_corpus) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if result and chart_data %}
+    const ctx = document.getElementById('sipChart').getContext('2d');
+    const chartData = JSON.parse('{{ chart_data | safe }}');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                {
+                    label: 'Invested Amount',
+                    data: chartData.invested,
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                    fill: true,
+                    tension: 0.3
+                },
+                {
+                    label: 'Corpus Value',
+                    data: chartData.corpus,
+                    borderColor: '#1cc88a',
+                    backgroundColor: 'rgba(28, 200, 138, 0.05)',
+                    fill: true,
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'SIP Projection Over Time'
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += new Intl.NumberFormat('en-IN', {
+                                    style: 'currency',
+                                    currency: 'INR',
+                                    maximumFractionDigits: 0
+                                }).format(context.parsed.y);
+                            }
+                            return label;
+                        }
+                    }
+                },
+                legend: {
+                    position: 'bottom',
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Year'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Amount (₹)'
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'nearest',
+                axis: 'x'
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

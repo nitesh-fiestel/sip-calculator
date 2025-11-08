@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - SIP & SWP Calculator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <h1 class="display-4 mb-4">SIP & SWP Calculator</h1>
+        <p class="lead mb-5">Plan your investments and withdrawals with our easy-to-use calculators</p>
+        
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="card-title">SIP Calculator</h3>
+                        <p class="card-text">Calculate the future value of your Systematic Investment Plan (SIP) with step-up options.</p>
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('sip_calculator') }}" class="btn btn-primary">Go to SIP Calculator</a>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Login to Access</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="card-title">SWP Calculator</h3>
+                        <p class="card-text">Plan your Systematic Withdrawal Plan (SWP) and see how long your corpus will last.</p>
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('swp_calculator') }}" class="btn btn-primary">Go to SWP Calculator</a>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Login to Access</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not current_user.is_authenticated %}
+            <div class="mt-5">
+                <h3>Get Started</h3>
+                <p>Create an account or login to start using our calculators and save your plans.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Sign Up</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Login</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
